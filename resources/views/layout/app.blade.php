@@ -87,23 +87,26 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
 
     <script>
         const imgInput = document.getElementById('image-input');
         const imgPreview = document.getElementById('img-preview');
 
-        imgInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
+        if (imgInput) {
+            imgInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
 
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    imgPreview.src = reader.result;
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        imgPreview.src = reader.result;
+                    };
+                    reader.readAsDataURL(file);
                 }
-                reader.readAsDataURL(file);
-            }
-        });
+            });
+        }
     </script>
     <script>
         $(document).on('click', '.delete-btn', function(e) {

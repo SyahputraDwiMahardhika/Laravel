@@ -6,17 +6,21 @@ use App\Models\Attendance;
 use App\Models\Student;
 
 use Illuminate\Http\Request;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class AttendanceController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
+
     public function index()
     {
         $attendances = Attendance::with('student')->latest()->get();
-        $title = 'Date Attendance';
-        return view('attendance.index');
+        $title = 'Data Attendance';
+
+        return view('attendance.index', compact('attendances', 'title'));
     }
 
     /**
@@ -25,8 +29,7 @@ class AttendanceController extends Controller
     public function create()
     {
         $students = Student::get();
-        return view('attandance.create', compact('students'));
-
+        return view('attendance.create', compact('students'));
     }
 
     /**
@@ -34,7 +37,40 @@ class AttendanceController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $date = $request->date;
+        $attendances = $request->attendances;
+
+        foreach ($attendances as $attendance) {
+            // Cek apakah absensi siswa pada tanggal tersebut sudah ada
+            $existing = Attendance::where('student_id', $attendance['student_id'])
+                ->where('date', $date)
+                ->first();
+            if ($existing) {
+
+                // UPDATE jika sudah ada
+                $existing->update([
+                    'status_in'  => $attendance['status_in'] ?? null,
+                    'check_in'   => $attendance['check_in'] ?? null,
+                    'status_out' => $attendance['status_out'] ?? null,
+                    'check_out'  => $attendance['check_out'] ?? null,
+                    'note'       => $attendance['note'] ?? null,
+                ]);
+            } else {
+
+                // CREATE jika belum ada
+                Attendance::create([
+                    'student_id' => $attendance['student_id'],
+                    'date'       => $date,
+                    'status_in'  => $attendance['status_in'] ?? null,
+                    'check_in'   => $attendance['check_in'] ?? null,
+                    'status_out' => $attendance['status_out'] ?? null,
+                    'check_out'  => $attendance['check_out'] ?? null,
+                    'note'       => $attendance['note'] ?? null,
+                ]);
+            }
+        }
+        Alert::success('Success', 'Attendance created successfully');
+        return redirect()->route('attendance.index');
     }
 
     /**
@@ -50,7 +86,9 @@ class AttendanceController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $attendance = Attendance::with('student')->findOrFail($id);
+        $title = 'Edit Attendance';
+        return view('attendance.edit', compact('attendance', 'title'));
     }
 
     /**
@@ -58,7 +96,23 @@ class AttendanceController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate([
+            'date' => 'required|date',
+            'status_in' => 'nullable|string',
+            'status_out' => 'nullable|string',
+        ]);
+
+        $attendance = Attendance::findOrFail($id);
+        $attendance->update([
+            'date' => $request->date,
+            'status_in' => $request->status_in,
+            'check_in' => $request->check_in,
+            'status_out' => $request->status_out,
+            'check_out' => $request->check_out,
+            'note' => $request->note
+        ]);
+        Alert::success('Success', 'Data Attendance has been updated');
+        return redirect()->route('attendance.index');
     }
 
     /**
